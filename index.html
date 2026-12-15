@@ -96,6 +96,11 @@ a{color:inherit;text-decoration:none}
 .grab{width:40px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 12px}
 .sheet h3{font-size:18px;font-weight:800}
 .sheet .sub{color:var(--muted);font-size:14px;margin-top:4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;width:100%;font-size:14px}
+.opt .rad{width:20px;height:20px;border-radius:50%;border:2px solid #bbb;flex:none}
+.opt.on{border-color:var(--red);background:var(--red-soft)}
+.opt.on .rad{border:6px solid var(--red)}
+.sheet .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:80;max-width:340px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 </style>
@@ -239,7 +244,7 @@ a{color:inherit;text-decoration:none}
     if(o)f.push([lbl(o,1),o.v]);if(p)f.push([p,'pelajar/ mahasiswa']);
     return '<div class="card'+(hot?' hot':'')+'"><div class="hero'+(hot?'':' dark')+'"><span class="tag'+(hot?' red':'')+'">'+(live?'Sedang berlangsung':hot?'Pameran berikutnya':'Akan datang')+'</span></div>'+
       '<div class="cbody"><h3>'+esc(v.judul)+'</h3><div class="meta">'+esc(rng(v))+'<br>'+esc(v.lokasi)+'</div>'+facts(f)+
-      '<button class="bprimary" data-go="detail" data-id="'+v.i+'">Lihat detail pameran</button></div></div>'}
+      '<button class="bprimary" data-go="detail" data-id="'+v.i+'">Lihat detail pameran</button>'+(live?'':'<button class="bsecond" data-sheet="remind" data-id="'+v.i+'">🔔 Ingatkan saya</button>')+'</div></div>'}
   function rng(v){return v.e>v.s?fdl(v.s)+' – '+fdl(v.e):fdl(v.s)}
   function render(){
     var t=today(),u=[],n=[],p=[];
@@ -278,7 +283,7 @@ a{color:inherit;text-decoration:none}
     var c=gcal(v);
     $('dBar').innerHTML=(reg?'<a class="main" href="'+reg+'" target="_blank" rel="noopener">Daftar sekarang</a><a class="mini" href="'+c+'" target="_blank" rel="noopener">📅<small>Kalender</small></a>'
       :'<a class="main" href="'+c+'" target="_blank" rel="noopener">📅 Tambah ke kalender</a>')+
-      '<button class="mini" data-sheet="share">↗<small>Bagikan</small></button><a class="mini" href="'+maps+'" target="_blank" rel="noopener">🗺️<small>Maps</small></a>';
+      (canRem(v)?'<button class="mini" data-sheet="remind">🔔<small>Ingatkan</small></button>':'')+'<button class="mini" data-sheet="share">↗<small>Bagikan</small></button><a class="mini" href="'+maps+'" target="_blank" rel="noopener">🗺️<small>Maps</small></a>';
   }
   function fillGuide(){
     var maps=su(INFO.maps)||'https://maps.google.com/?q=Selasar+Sunaryo+Art+Space+Bandung';
@@ -289,6 +294,32 @@ a{color:inherit;text-decoration:none}
       g('🚗 Cara ke sini','<p><b>Motor/mobil pribadi:</b> tersedia area parkir di lokasi.</p><p><b>Ojek/taksi online:</b> pilih tujuan “Selasar Sunaryo Art Space”, turun di pintu masuk utama.</p>')+
       g('⏳ Berapa lama?','<p>Sekitar 1–2 jam untuk berkeliling ruang pamer. Ada kafe dan area duduk untuk istirahat.</p>');
   }
+
+  /* ---------- pengingat: file .ics berisi alarm (jalan di Google/Apple/Outlook Calendar) ---------- */
+  var TR=/(\d{1,2})[:.](\d{2})\D+(\d{1,2})[:.](\d{2})/;
+  function timed(v){return v.k==='p'&&TR.test(v.jam||'')}
+  function canRem(v){return v.s>today()}
+  function remOpts(v){return timed(v)?[['1 hari sebelumnya','-P1D'],['3 jam sebelumnya','-PT3H'],['1 jam sebelumnya','-PT1H']]:[['Sehari sebelumnya, jam 09.00','-PT15H'],['Pagi hari-H, jam 09.00','PT9H']]}
+  function openRemind(){var v=curEv;if(!v)return;
+    sheet.innerHTML='<div class="grab"></div><h3>🔔 Ingatkan saya</h3><p class="sub">'+esc(v.judul)+' · '+esc(fd(v.s))+'. Kapan kamu mau diingatkan?</p>'+
+      remOpts(v).map(function(o,i){return '<button class="opt'+(i?'':' on')+'" data-opt="'+esc(o[1])+'"><span class="rad"></span>'+esc(o[0])+'</button>'}).join('')+
+      '<button class="bprimary" data-act="ics">Simpan pengingat ke kalender</button><p class="note">File kalender (.ics) akan terunduh. Buka file itu untuk menambahkan acara beserta pengingatnya ke kalender HP. Kalau tidak terbuka dari browser Instagram, buka halaman ini di Chrome/Safari.</p>';
+    sheet.classList.add('on');scrim.classList.add('on')}
+  function ie(x){return String(x||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+  function iz(y,m,d,h,mi){var x=new Date(Date.UTC(y,m,d,h-7,mi));return x.getUTCFullYear()+p2(x.getUTCMonth()+1)+p2(x.getUTCDate())+'T'+p2(x.getUTCHours())+p2(x.getUTCMinutes())+'00Z'}
+  function saveIcs(){
+    var v=curEv,o=sheet.querySelector('.opt.on');if(!v||!o)return;
+    var m=(v.jam||'').match(TR),s,e,y=v.s.getFullYear(),mo=v.s.getMonth(),d=v.s.getDate();
+    if(timed(v)){s='DTSTART:'+iz(y,mo,d,+m[1],+m[2]);e='DTEND:'+iz(y,mo,d,+m[3],+m[4])}   /* jam WIB (UTC+7) */
+    else{var n=new Date(v.e);n.setDate(n.getDate()+1);s='DTSTART;VALUE=DATE:'+ymd(v.s);e='DTEND;VALUE=DATE:'+ymd(n)}
+    var t=new Date(),ts=t.getUTCFullYear()+p2(t.getUTCMonth()+1)+p2(t.getUTCDate())+'T'+p2(t.getUTCHours())+p2(t.getUTCMinutes())+p2(t.getUTCSeconds())+'Z';
+    var ln=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SSAS//Agenda//ID','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+ymd(v.s)+'-'+v.i+'@'+(location.hostname||'ssas'),'DTSTAMP:'+ts,s,e,
+      'SUMMARY:'+ie(v.judul+' – Selasar Sunaryo'),'LOCATION:'+ie((v.lokasi?v.lokasi+', ':'')+(INFO.alamat||'')),'DESCRIPTION:'+ie('Info: '+SITE),
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie('Pengingat: '+v.judul),'TRIGGER:'+o.getAttribute('data-opt'),'END:VALARM','END:VEVENT','END:VCALENDAR'];
+    var b=new Blob([ln.join('\r\n')],{type:'text/calendar;charset=utf-8'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='pengingat-ssas.ics';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+    closeSheet();toast('🔔 File pengingat diunduh. Buka untuk menambahkannya ke kalender')}
 
   /* ---------- navigasi (tombol back HP/browser ikut jalan) ---------- */
   function open(n,id,pop){
@@ -315,7 +346,7 @@ a{color:inherit;text-decoration:none}
     var el=e.target.closest('button, a');if(!el)return;
     if(el.hasAttribute('data-go')){e.preventDefault();closeSheet();var i=el.getAttribute('data-id');open(el.getAttribute('data-go'),i==null?null:+i);return}
     if(el.hasAttribute('data-back')){history.back();return}
-    if(el.getAttribute('data-sheet')==='share'){openShare();return}
+    var sh=el.getAttribute('data-sheet');     if(sh==='share'){openShare();return}     if(sh==='remind'){var ri=el.getAttribute('data-id');if(ri!=null)curEv=EV[+ri];openRemind();return}     if(el.hasAttribute('data-opt')){sheet.querySelectorAll('.opt').forEach(function(x){x.classList.remove('on')});el.classList.add('on');return}     if(el.getAttribute('data-act')==='ics'){saveIcs();return}
     if(el.getAttribute('data-act')==='copy'){copy(shareText(curEv));closeSheet();return}
     if(el.hasAttribute('data-jump')){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('on')});el.classList.add('on');
       $(el.getAttribute('data-jump')).scrollIntoView({behavior:'smooth',block:'start'})}
