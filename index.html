@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda – Selasar Sunaryo Art Space</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--red:#D9382E;--red-d:#B92D24;--red-soft:#FCE9E6;--ink:#141414;--muted:#6B6B6B;--line:#E7E7E7;--chip:#F2F2F2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#E9E6E3;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+a{color:inherit;text-decoration:none}
+.app{max-width:430px;margin:0 auto;min-height:100%;background:#fff;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.08)}
+.view{display:none;padding-bottom:28px}
+.view.on{display:block;animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+.top{position:sticky;top:0;z-index:20;background:#fff;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.top .back{width:32px;height:32px;display:grid;place-items:center;font-size:24px;margin-left:-6px}
+.top h1{font-size:18px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{font-weight:800;color:var(--red);font-size:24px;letter-spacing:-.5px;font-style:italic}
+.ag-head{text-align:center;padding:24px 16px 8px}
+.ag-logo{width:72px;height:72px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 10px}
+.ag-head h2{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.ag-head p{color:var(--muted);font-size:14px;margin-top:4px}
+.tabs{position:sticky;top:0;z-index:10;background:#fff;display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;text-align:center;font-size:13px;font-weight:600;padding:8px 4px;border-radius:999px;background:var(--chip);color:#444}
+.tabs button.on{background:var(--ink);color:#fff}
+.sec{padding:18px 16px 0;scroll-margin-top:70px}
+.sec-t{font-size:12px;font-weight:700;letter-spacing:1.2px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec-t .dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.sec-t .dot.g{background:#2E9E5B}
+.empty{color:var(--muted);font-size:14px;padding:14px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;margin-bottom:10px}
+.card.hot{border:2px solid var(--red)}
+.hero{height:110px;background:linear-gradient(120deg,#D9382E,#F0907B);padding:12px}
+.hero.dark{background:linear-gradient(120deg,#2E2E2E,#7A7A7A);height:76px}
+.tag{display:inline-block;background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.tag.red{background:var(--red);color:#fff}
+.cbody{padding:14px}
+.cbody h3{font-size:20px;font-weight:800;letter-spacing:-.2px}
+.cbody .meta{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.4}
+.facts{display:grid;gap:6px;margin-top:12px}
+.facts div{background:var(--red-soft);border-radius:10px;padding:8px 6px;text-align:center}
+.facts b{display:block;color:var(--red);font-size:16px;font-weight:800}
+.facts small{font-size:11px;font-weight:600;color:#333;line-height:1.2;display:block;margin-top:2px}
+.bprimary{display:block;width:100%;text-align:center;background:var(--red);color:#fff;border-radius:10px;padding:12px;font-weight:700;font-size:15px;margin-top:12px}
+.bprimary:active{background:var(--red-d)}
+.bsecond{display:block;width:100%;text-align:center;background:var(--chip);border-radius:10px;padding:11px;font-weight:600;font-size:15px;margin-top:8px}
+.guide{display:flex;gap:12px;align-items:center;background:#FFF7E8;border:1px solid #F3DDB0;border-radius:14px;padding:12px 14px;width:100%}
+.guide .ic{font-size:24px}
+.guide b{display:block;font-size:15px}
+.guide small{color:#6b5a35;font-size:13px}
+.guide .chev{margin-left:auto;font-size:20px;color:#8a7a55}
+.row{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;width:100%;margin-bottom:8px;background:#fff}
+.row .date{width:52px;height:52px;border-radius:10px;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.row .date b{font-size:18px;line-height:1}
+.row .date small{font-size:11px;font-weight:700;color:var(--red);margin-top:2px}
+.row .t{flex:1}
+.row .t b{display:block;font-size:15px}
+.row .t small{color:var(--muted);font-size:13px}
+.row .chev{color:#999;font-size:20px}
+.row .ic2{width:52px;height:52px;border-radius:10px;background:var(--chip);display:grid;place-items:center;font-size:22px;flex:none}
+.dhero{height:150px;background:linear-gradient(120deg,#D9382E,#F0907B);display:flex;align-items:flex-end;padding:14px 16px}
+.dhero.dark{height:110px;background:linear-gradient(120deg,#3A3A3A,#8C8C8C)}
+.dpad{padding:16px}
+.dpad h2{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.lede{font-size:15px;line-height:1.5;color:#333;margin-top:6px}
+.why{margin-top:14px;background:var(--red-soft);border-radius:14px;padding:12px 14px}
+.why b{font-size:13px;letter-spacing:1px;color:var(--red)}
+.why ul{margin:6px 0 0 18px;font-size:14px;line-height:1.5}
+.info{margin-top:14px;border:1px solid var(--line);border-radius:14px}
+.info .it{display:flex;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}
+.info .it:first-child{border-top:0}
+.info .ic{font-size:18px;width:22px;flex:none}
+.info small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.info span{font-size:15px;line-height:1.35}
+.info a.inl{color:var(--red);font-weight:600;font-size:14px;display:inline-block;margin-top:2px}
+.withbar{padding-bottom:0}
+.withbar.on{display:flex;flex-direction:column;min-height:100vh}
+.withbar #dBody{flex:1}
+.actionbar{position:sticky;bottom:0;z-index:15;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.actionbar .main{flex:1;background:var(--red);color:#fff;border-radius:10px;padding:12px;font-weight:700;text-align:center;font-size:15px}
+.actionbar .mini{width:56px;background:var(--chip);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;padding:4px 0}
+.actionbar .mini small{font-size:10px;font-weight:600;margin-top:1px}
+.gsec{margin-top:16px}
+.gsec h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.gbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5}
+.gbox p+p{margin-top:8px}
+.mapbtn{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--chip);border-radius:10px;padding:11px;font-weight:600;margin-top:10px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:430px;background:#fff;border-radius:18px 18px 0 0;z-index:60;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transition:transform .22s ease}
+.sheet.on{transform:translate(-50%,0)}
+.grab{width:40px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 12px}
+.sheet h3{font-size:18px;font-weight:800}
+.sheet .sub{color:var(--muted);font-size:14px;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:80;max-width:340px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section class="view on" id="v-agenda">
+    <div class="ag-head">
+      <div class="ag-logo"><span class="logo">ssas</span></div>
+      <h2>Agenda Selasar Sunaryo</h2>
+      <p>Yang akan datang, yang sedang berlangsung, dan program</p>
+    </div>
+    <div class="tabs">
+      <button class="on" data-jump="s-next">Akan datang</button>
+      <button data-jump="s-now">Berlangsung</button>
+      <button data-jump="s-prog">Program</button>
+    </div>
+    <div class="sec" id="s-next">
+      <div class="sec-t"><span class="dot"></span>AKAN DATANG</div>
+      <div id="b-next"></div>
+      <button class="guide" data-go="panduan"><span class="ic">🧭</span><span><b>Pertama kali ke SSAS?</b><small>Jam buka, tiket, parkir &amp; cara ke sini</small></span><span class="chev">›</span></button>
+    </div>
+    <div class="sec" id="s-now">
+      <div class="sec-t"><span class="dot g"></span>SEDANG BERLANGSUNG · BISA DIKUNJUNGI SEKARANG</div>
+      <div id="b-now"></div>
+    </div>
+    <div class="sec" id="s-prog">
+      <div class="sec-t"><span class="dot"></span>PROGRAM MENDATANG</div>
+      <div id="b-prog"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-t">INFO KUNJUNGAN</div>
+      <button class="row" data-go="panduan"><span class="ic2">📍</span><span class="t"><b>Jam buka, tiket &amp; lokasi</b><small>Cara ke Selasar Sunaryo</small></span><span class="chev">›</span></button>
+    </div>
+  </section>
+
+  <section class="view withbar" id="v-detail">
+    <div class="top"><button class="back" data-back aria-label="Kembali">‹</button><h1 id="dTitle"></h1></div>
+    <div id="dBody"></div>
+    <div class="actionbar" id="dBar"></div>
+  </section>
+
+  <section class="view" id="v-panduan">
+    <div class="top"><button class="back" data-back aria-label="Kembali">‹</button><h1>Panduan kunjungan pertama</h1></div>
+    <div class="dpad" id="gBody"></div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  /* ============================================================
+     PENGATURAN: tempel link "Publish to web > CSV" dari Google Sheets.
+     Kosongkan ('') untuk memakai data cadangan di bawah.
+     ============================================================ */
+  var CFG = {
+    JADWAL_CSV: '',  // tab "Jadwal"
+    INFO_CSV:   ''   // tab "Info"
+  };
+
+  /* ---------- DATA CADANGAN (dipakai jika Sheets kosong/gagal dimuat) ---------- */
+  var FB_INFO = {
+    alamat:'Jl. Bukit Pakar Timur No. 100, Bandung',
+    maps:'https://maps.google.com/?q=Selasar+Sunaryo+Art+Space+Bandung',
+    senin:'tutup', selasa:'10.00–12.00, 13.00–17.00', rabu:'10.00–12.00, 13.00–17.00', kamis:'10.00–12.00, 13.00–17.00',
+    jumat:'10.00–12.00, 13.00–17.00', sabtu:'10.00–12.00, 13.00–17.00', minggu:'10.00–12.00, 13.00–17.00',
+    harga_umum:'', harga_pelajar:'', catatan_tiket:''
+  };
+  var FB_EV = [
+    {tipe:'pameran',judul:'Lapis Waktu',mulai:'2026-12-05',selesai:'2027-01-31',lokasi:'Ruang A & Bale Tonggoh',pembukaan:'2026-12-04 19:00',alasan:'Karya baru, berbeda dari pameran sebelumnya;Pembukaan terbuka untuk umum',deskripsi:'Pameran berikutnya di Selasar Sunaryo. Datang untuk pengalaman baru di Ruang A & Bale Tonggoh.'},
+    {tipe:'program',judul:'Workshop untuk Pemula',mulai:'2026-11-28',jam:'10.00–12.00',lokasi:'Bale Tonggoh',kuota:'Kuota 20 orang',biaya:'',deskripsi:'Kenalan dengan cara menikmati karya seni rupa, tanpa perlu latar belakang seni.'},
+    {tipe:'program',judul:'Tur Kuratorial Lapis Waktu',mulai:'2026-12-06',jam:'14.00–15.00',lokasi:'Ruang A (titik kumpul di lobi)',kuota:'',biaya:'',deskripsi:'Berkeliling pameran bersama tim kurator, dengan bahasa sederhana untuk pemula.'},
+    {tipe:'program',judul:'Artist Talk',mulai:'2026-12-12',jam:'15.00–16.30',lokasi:'Amphitheater',kuota:'Terbuka, tanpa kuota',biaya:'Gratis',deskripsi:'Bincang santai bersama seniman tentang proses berkarya. Ada sesi tanya jawab.'}
+  ];
+
+  /* ---------- util ---------- */
+  var D=['Min','Sen','Sel','Rab','Kam','Jum','Sab'], DF=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],
+      M=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  var SITE = location.href.split('#')[0];
+  function $(id){return document.getElementById(id)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function su(u){return /^https?:\/\//i.test(u||'')?esc(u):''}
+  function p2(n){return ('0'+n).slice(-2)}
+  function today(){var d=new Date();d.setHours(0,0,0,0);return d}
+  function pd(s){s=String(s||'').trim();var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);
+    m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null}
+  function pt(s){var m=String(s||'').match(/(\d{1,2})[:.](\d{2})/);return m?[+m[1],+m[2]]:null}
+  function fd(d,noY){return d.getDate()+' '+M[d.getMonth()]+(noY?'':' '+d.getFullYear())}
+  function fdl(d){return DF[d.getDay()]+', '+fd(d)}
+  function ymd(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())}
+  function rp(v){v=String(v||'').trim();if(!v)return '';var n=v.replace(/[.\s]/g,'');
+    if(/^\d+$/.test(n))return +n===0?'Gratis':'Rp'+n.replace(/\B(?=(\d{3})+$)/g,'.');return v}
+
+  /* ---------- CSV ---------- */
+  function csv(t){var r=[],row=[],f='',q=false,i,c;
+    for(i=0;i<t.length;i++){c=t[i];
+      if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+      else if(c==='"')q=true;
+      else if(c===','){row.push(f);f=''}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);r.push(row);row=[];f=''}
+      else f+=c}
+    if(f||row.length){row.push(f);r.push(row)}return r}
+  function objs(t){var r=csv(t.replace(/^\uFEFF/,'')),h=(r.shift()||[]).map(function(x){return x.trim().toLowerCase()});
+    var o=r.map(function(a){var x={};h.forEach(function(k,i){x[k]=(a[i]||'').trim()});return x});o.h=h;return o}
+  function load(u,need,ok,done){
+    if(!u)return;var c=new AbortController(),to=setTimeout(function(){c.abort()},8000);
+    fetch(u,{signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+      var o=objs(t);if(o.h.indexOf(need)>-1)ok(o)}).catch(function(){}).then(function(){clearTimeout(to);done()})}
+
+  /* ---------- state ---------- */
+  var INFO=FB_INFO, EV=[], cur='agenda', curEv=null, pend=0;
+  function setInfo(rows){var o={};rows.forEach(function(r){if(r.key)o[r.key.toLowerCase()]=r.value||''});INFO=Object.assign({},FB_INFO,o)}
+  function setEv(rows){EV=rows.map(function(r){
+    var s=pd(r.mulai);if(!s||/sembunyi/i.test(r.status))return null;
+    var v=Object.assign({},r);v.s=s;v.e=pd(r.selesai)||s;v.k=/^program/i.test(r.tipe)?'p':'x';
+    var op=pd(r.pembukaan);if(op){var t=pt((r.pembukaan||'').split(/[ T]/)[1]);if(t){op.setHours(t[0],t[1]);v.opT=1}v.op=op}
+    return v}).filter(Boolean)}
+  setEv(FB_EV);
+
+  /* ---------- jam buka & tiket (dari tab Info) ---------- */
+  function hrs(){var g=[];[1,2,3,4,5,6,0].forEach(function(n){
+    var v=(INFO[DF[n].toLowerCase()]||'').trim();if(/^tutup$/i.test(v))v='';
+    var l=g[g.length-1];if(l&&l.v===v)l.e=n;else g.push({s:n,e:n,v:v})});return g}
+  function lbl(l,sh){var a=sh?D:DF;return l.s===l.e?a[l.s]:a[l.s]+'–'+a[l.e]}
+  function hrsHTML(){return hrs().map(function(l){return esc(lbl(l))+': '+(l.v?esc(l.v):'Tutup')}).join('<br>')}
+  function hrsShort(){return hrs().filter(function(l){return l.v}).map(function(l){return lbl(l,1)+' '+l.v}).join(' · ')}
+  function tix(){var u=rp(INFO.harga_umum),p=rp(INFO.harga_pelajar),a=[];
+    if(u)a.push('Umum '+u);if(p)a.push('pelajar/mahasiswa '+p);
+    var s=esc(a.length?a.join(' · '):'Info tiket menyusul, tanyakan langsung ke SSAS');
+    return INFO.catatan_tiket?s+'<br>'+esc(INFO.catatan_tiket):s}
+
+  /* ---------- render agenda ---------- */
+  function facts(a){return '<div class="facts" style="grid-template-columns:repeat('+a.length+',1fr)">'+a.map(function(x){return '<div><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div>'}).join('')+'</div>'}
+  function exCard(v,hot,live,t){
+    var d=Math.round((v.s-t)/864e5),f=[live?['Buka','sampai '+fd(v.e)]:(d===1?['Besok','dibuka']:[d,'hari lagi'])],
+        o=hrs().filter(function(l){return l.v})[0],p=rp(INFO.harga_pelajar);
+    if(o)f.push([lbl(o,1),o.v]);if(p)f.push([p,'pelajar/ mahasiswa']);
+    return '<div class="card'+(hot?' hot':'')+'"><div class="hero'+(hot?'':' dark')+'"><span class="tag'+(hot?' red':'')+'">'+(live?'Sedang berlangsung':hot?'Pameran berikutnya':'Akan datang')+'</span></div>'+
+      '<div class="cbody"><h3>'+esc(v.judul)+'</h3><div class="meta">'+esc(rng(v))+'<br>'+esc(v.lokasi)+'</div>'+facts(f)+
+      '<button class="bprimary" data-go="detail" data-id="'+v.i+'">Lihat detail pameran</button></div></div>'}
+  function rng(v){return v.e>v.s?fdl(v.s)+' – '+fdl(v.e):fdl(v.s)}
+  function render(){
+    var t=today(),u=[],n=[],p=[];
+    EV.forEach(function(v,i){v.i=i;if(v.k==='p'){if(v.e>=t)p.push(v)}else if(v.s>t)u.push(v);else if(v.e>=t)n.push(v)});
+    u.sort(function(a,b){return a.s-b.s});p.sort(function(a,b){return a.s-b.s});n.sort(function(a,b){return a.e-b.e});
+    var L='<div class="empty">Memuat jadwal…</div>';
+    $('b-next').innerHTML=pend?L:u.length?u.map(function(v,i){return exCard(v,i===0,false,t)}).join(''):'<div class="empty">Pameran berikutnya segera diumumkan.</div>';
+    $('b-now').innerHTML=pend?L:n.length?n.map(function(v){return exCard(v,false,true,t)}).join(''):'<div class="empty">Tidak ada pameran yang sedang berlangsung.</div>';
+    $('b-prog').innerHTML=pend?L:p.length?p.map(function(v){
+      return '<button class="row" data-go="detail" data-id="'+v.i+'"><span class="date"><b>'+v.s.getDate()+'</b><small>'+M[v.s.getMonth()].toUpperCase()+'</small></span><span class="t"><b>'+esc(v.judul)+'</b><small>'+esc(DF[v.s.getDay()]+(v.jam?' · '+v.jam:'')+(v.lokasi?' · '+v.lokasi:''))+'</small></span><span class="chev">›</span></button>'}).join(''):'<div class="empty">Belum ada program mendatang.</div>';
+  }
+
+  /* ---------- detail ---------- */
+  function it(ic,l,h){return h?'<div class="it"><span class="ic">'+ic+'</span><div><small>'+l+'</small><span>'+h+'</span></div></div>':''}
+  function gcal(v){var dt,m=(v.jam||'').match(/(\d{1,2})[:.](\d{2})\D+(\d{1,2})[:.](\d{2})/);
+    if(v.k==='p'&&m)dt=ymd(v.s)+'T'+p2(m[1])+m[2]+'00/'+ymd(v.s)+'T'+p2(m[3])+m[4]+'00';
+    else{var e=new Date(v.e);e.setDate(e.getDate()+1);dt=ymd(v.s)+'/'+ymd(e)}
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(v.judul+' – Selasar Sunaryo')+'&dates='+dt+'&ctz=Asia/Jakarta&location='+encodeURIComponent(INFO.alamat||'')+'&details='+encodeURIComponent('Info: '+SITE)}
+  function shareText(v){var s=v.judul+' di Selasar Sunaryo, '+(v.k==='p'?fdl(v.s)+(v.jam?' '+v.jam:''):rng(v));
+    if(v.k==='x'&&hrsShort())s+=' ('+hrsShort()+')';
+    var p=rp(INFO.harga_pelajar);if(p&&v.k==='x')s+=', pelajar/mahasiswa '+p;
+    return s+'. Yuk datang bareng! Info: '+SITE}
+  function fillDetail(v){
+    var P=v.k==='p',t=today(),al=(v.alasan||'').split(';').map(function(x){return x.trim()}).filter(Boolean),
+        maps=su(INFO.maps)||'https://maps.google.com/?q=Selasar+Sunaryo+Art+Space+Bandung',reg=su(v.link_daftar),
+        tag=P?fdl(v.s):(v.s>t?'Mulai '+fdl(v.s):'Sedang berlangsung · sampai '+fd(v.e));
+    $('dTitle').textContent=P?'Program':'Pameran';
+    var rows=P?it('🕙','Waktu',esc(fdl(v.s)+(v.jam?' · '+v.jam:'')))+it('📍','Tempat',esc(v.lokasi))+it('👥','Peserta',esc(v.kuota))+it('🎟️','Biaya',esc(rp(v.biaya)||'Info biaya menyusul'))
+      :it('📅','Tanggal',esc(rng(v)))+it('🕙','Jam buka',hrsHTML())+it('🎟️','Tiket',tix())+
+       it('📍','Lokasi',esc(v.lokasi)+'<br>'+esc(INFO.alamat)+'<br><a class="inl" href="#" data-go="panduan">Parkir &amp; cara ke sini ›</a>')+
+       (v.op?it('✨','Pembukaan',esc(fdl(v.op)+(v.opT?' · '+p2(v.op.getHours())+'.'+p2(v.op.getMinutes()):''))):'');
+    $('dBody').innerHTML='<div class="dhero'+(P?' dark':'')+'"><span class="tag">'+esc(tag)+'</span></div><div class="dpad"><h2>'+esc(v.judul)+'</h2>'+
+      (v.deskripsi?'<p class="lede">'+esc(v.deskripsi)+'</p>':'')+
+      (al.length?'<div class="why"><b>KENAPA DATANG?</b><ul>'+al.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'')+
+      '<div class="info">'+rows+'</div></div>';
+    var c=gcal(v);
+    $('dBar').innerHTML=(reg?'<a class="main" href="'+reg+'" target="_blank" rel="noopener">Daftar sekarang</a><a class="mini" href="'+c+'" target="_blank" rel="noopener">📅<small>Kalender</small></a>'
+      :'<a class="main" href="'+c+'" target="_blank" rel="noopener">📅 Tambah ke kalender</a>')+
+      '<button class="mini" data-sheet="share">↗<small>Bagikan</small></button><a class="mini" href="'+maps+'" target="_blank" rel="noopener">🗺️<small>Maps</small></a>';
+  }
+  function fillGuide(){
+    var maps=su(INFO.maps)||'https://maps.google.com/?q=Selasar+Sunaryo+Art+Space+Bandung';
+    function g(h,b){return '<div class="gsec"><h3>'+h+'</h3><div class="gbox">'+b+'</div></div>'}
+    $('gBody').innerHTML='<h2 style="font-size:24px">Pertama kali ke Selasar Sunaryo?</h2><p class="lede">Semua yang perlu kamu tahu sebelum berangkat.</p>'+
+      g('🕙 Jam buka','<p>'+hrsHTML()+'</p>')+g('🎟️ Tiket','<p>'+tix()+'</p>')+
+      g('📍 Lokasi','<p>'+esc(INFO.alamat)+'</p><a class="mapbtn" href="'+maps+'" target="_blank" rel="noopener">🗺️ Buka di Google Maps</a>')+
+      g('🚗 Cara ke sini','<p><b>Motor/mobil pribadi:</b> tersedia area parkir di lokasi.</p><p><b>Ojek/taksi online:</b> pilih tujuan “Selasar Sunaryo Art Space”, turun di pintu masuk utama.</p>')+
+      g('⏳ Berapa lama?','<p>Sekitar 1–2 jam untuk berkeliling ruang pamer. Ada kafe dan area duduk untuk istirahat.</p>');
+  }
+
+  /* ---------- navigasi (tombol back HP/browser ikut jalan) ---------- */
+  function open(n,id,pop){
+    cur=n;curEv=id!=null?EV[id]:null;
+    if(n==='detail'&&curEv)fillDetail(curEv);if(n==='panduan')fillGuide();
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});$('v-'+n).classList.add('on');
+    if(!pop&&n!=='agenda')history.pushState({n:n,i:id},'');
+    window.scrollTo(0,0)}
+  window.addEventListener('popstate',function(e){closeSheet();var s=e.state;if(s&&s.n==='detail'&&!EV[s.i])s=null;s?open(s.n,s.i,true):open('agenda',null,true)});
+
+  /* ---------- sheet & toast ---------- */
+  var scrim=$('scrim'),sheet=$('sheet'),tt;
+  function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on')}
+  scrim.addEventListener('click',closeSheet);
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2400)}
+  function copy(x){var ok=function(){toast('📋 Pesan disalin, tinggal tempel ke chat')};
+    try{navigator.clipboard.writeText(x).then(ok,function(){fb(x);ok()})}catch(e){fb(x);ok()}}
+  function fb(x){try{var a=document.createElement('textarea');a.value=x;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}catch(e){}}
+  function openShare(){if(!curEv)return;var x=shareText(curEv);
+    sheet.innerHTML='<div class="grab"></div><h3>↗ Bagikan ke teman</h3><p class="sub">Ajak teman datang bareng.</p><a class="bprimary" style="background:#25A244" href="https://wa.me/?text='+encodeURIComponent(x)+'" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><button class="bsecond" data-act="copy">Salin pesan</button>';
+    sheet.classList.add('on');scrim.classList.add('on')}
+
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('button, a');if(!el)return;
+    if(el.hasAttribute('data-go')){e.preventDefault();closeSheet();var i=el.getAttribute('data-id');open(el.getAttribute('data-go'),i==null?null:+i);return}
+    if(el.hasAttribute('data-back')){history.back();return}
+    if(el.getAttribute('data-sheet')==='share'){openShare();return}
+    if(el.getAttribute('data-act')==='copy'){copy(shareText(curEv));closeSheet();return}
+    if(el.hasAttribute('data-jump')){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('on')});el.classList.add('on');
+      $(el.getAttribute('data-jump')).scrollIntoView({behavior:'smooth',block:'start'})}
+  });
+
+  /* scroll-spy tab */
+  var ids=['s-next','s-now','s-prog'];
+  window.addEventListener('scroll',function(){
+    if(cur!=='agenda')return;var on=ids[0];
+    ids.forEach(function(id){if($(id).getBoundingClientRect().top<100)on=id});
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)on='s-prog';
+    document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-jump')===on)})
+  },{passive:true});
+
+  /* ---------- mulai ---------- */
+  function done(){if(--pend<=0){pend=0;render()}}
+  if(CFG.JADWAL_CSV)pend++;if(CFG.INFO_CSV)pend++;
+  render();
+  load(CFG.INFO_CSV,'key',setInfo,done);
+  load(CFG.JADWAL_CSV,'judul',setEv,done);
+  history.replaceState(null,'');
+})();
+</script>
+</body>
+</html>
